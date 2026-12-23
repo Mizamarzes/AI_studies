@@ -221,3 +221,4 @@ $RECYCLE.BIN/
 module-6/deployment/docker-compose.yml
 
 clf-data/
+output/
