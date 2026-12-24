@@ -3,6 +3,8 @@ import os
 import mediapipe as mp
 import argparse
 
+webcamp = cv2.VideoCapture("http://10.168.176.30:4747/video")  # DroidCam por USB (compartir conexión)
+
 def process_img(img, face_detection):
     H, W, _ = img.shape
     img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
@@ -33,8 +35,8 @@ def process_img(img, face_detection):
 
 argparse = argparse.ArgumentParser()
 
-argparse.add_argument("--mode", default='video')
-argparse.add_argument("--filepath", default='./data/video_test.mp4')
+argparse.add_argument("--mode", default='webcam')
+argparse.add_argument("--filepath", default=None)
 
 args = argparse.parse_args()
 
@@ -69,3 +71,19 @@ with mp_face_detection.FaceDetection(model_selection=0, min_detection_confidence
 
         cap.release()
         output_video.release()
+
+    elif args.mode in ['webcam']:
+        cap = webcamp
+
+        ret, frame = cap.read()
+        while ret:
+            frame = process_img(frame, face_detection)
+
+            cv2.imshow('Face Detection Blurring', frame)
+            if cv2.waitKey(1) & 0xFF == ord('q'):
+                break
+
+            ret, frame = cap.read()
+
+        cap.release()
+        cv2.destroyAllWindows()
